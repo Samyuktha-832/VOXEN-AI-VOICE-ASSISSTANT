@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voxen AI Chat</title>
+  <link rel="stylesheet" href="/css/chat.css">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animation"></div>
+  
+  <div class="stars" id="stars"></div>
+  
+  <div class="floating-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Header -->
+  <%- include('partials/headerh') %>
+
+  <!-- User Info (Hidden) -->
+  <div id="user-info" style="display:none;">
+    <img id="userAvatar" src="" alt="User Avatar" />
+    <span id="userName"></span>
+  </div>
+
+  <!-- Chat Container -->
+  <section class="chat-container">
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <div class="ai-avatar">🤖</div>
+      <h1 class="chat-title">Voxen AI Assistant</h1>
+      <p class="chat-subtitle">Your intelligent voice companion</p>
+    </div>
+
+    <!-- Chat Messages Box -->
+    <div id="chatBox" class="chat-box">
+      <!-- Welcome Message -->
+      <div class="welcome-message">
+        <h3>👋 Hello! I'm your AI Voice Assistant</h3>
+        <p>I can help you with various tasks. Try asking me something or use voice input!</p>
+        
+        <div class="welcome-suggestions">
+          <div class="suggestion-chip" onclick="sendSuggestion('Tell me about AI technology')">
+            🤖 Tell me about AI
+          </div>
+          <div class="suggestion-chip" onclick="sendSuggestion('What can you help me with?')">
+            💡 What can you do?
+          </div>
+          <div class="suggestion-chip" onclick="sendSuggestion('Tell me a fun fact')">
+            ✨ Tell me a fun fact
+          </div>
+          <div class="suggestion-chip" onclick="sendSuggestion('How does voice recognition work?')">
+            🎙️ Voice recognition
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages will be dynamically added here -->
+    </div>
+
+    <!-- Chat Input Container -->
+    <div class="chat-input-container">
+      <div class="chat-input-wrapper">
+        <div class="input-field">
+          <textarea 
+            id="chatInput" 
+            placeholder="Type your message or use voice input..."
+            rows="1"
+          ></textarea>
+        </div>
+        <div class="input-actions">
+          <button id="voiceBtn" class="voice-btn" title="Voice Input">
+            🎤
+            <div class="voice-wave"></div>
+          </button>
+          <button id="sendBtn" class="send-btn" disabled title="Send Message">
+            ➤
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audio Player (Hidden) -->
+    <audio id="audioPlayer" hidden></audio>
+  </section>
+
+  <!-- Footer -->
+  <%- include('partials/footerh') %>
+
+  <!-- Pass server user & token to JS -->
+  <script>
+    const serverUser = <%- JSON.stringify(user || null) %>;
+    const serverToken = "<%= token || '' %>";
+    
+    // Initialize stars animation
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      if (!starsContainer) return;
+      
+      const starCount = 150;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 3 + 's';
+        star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // Initialize on page load
+    createStars();
+
+    // Chat functionality
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const audioPlayer = document.getElementById('audioPlayer');
+
+    let isRecording = false;
+    let mediaRecorder;
+    let audioChunks = [];
+    let recognition;
+
+    // Auto-resize textarea
+    chatInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+      
+      // Enable/disable send button based on input
+      sendBtn.disabled = this.value.trim() === '';
+    });
+
+    // Send message on Enter (Shift+Enter for new line)
+    chatInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (this.value.trim() !== '') {
+          sendMessage();
+        }
+      }
+    });
+
+    // Send button click handler
+    sendBtn.addEventListener('click', sendMessage);
+
+    // Voice button click handler
+    voiceBtn.addEventListener('click', toggleVoiceRecording);
+
+    // Send message function
+    function sendMessage() {
+      const message = chatInput.value.trim();
+      if (message === '') return;
+
+      // Add user message to chat
+      addMessage(message, 'user');
+
+      // Clear input
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      // Remove welcome message if exists
+      const welcomeMsg = document.querySelector('.welcome-message');
+      if (welcomeMsg) {
+        welcomeMsg.remove();
+      }
+
+      // Show typing indicator
+      showTypingIndicator();
+
+      // Simulate AI response (replace with actual API call)
+      setTimeout(() => {
+        hideTypingIndicator();
+        const aiResponse = generateAIResponse(message);
+        addMessage(aiResponse, 'ai');
+        
+        // Optional: Text-to-speech
+        // speakMessage(aiResponse);
+      }, 1500);
+    }
+
+    // Add message to chat
+    function addMessage(text, sender) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'message-avatar';
+      avatar.textContent = sender === 'user' ? '👤' : '🤖';
+
+      const content = document.createElement('div');
+      content.className = 'message-content';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'message-bubble';
+      bubble.textContent = text;
+
+      const time = document.createElement('div');
+      time.className = 'message-time';
+      time.textContent = new Date().toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+
+      content.appendChild(bubble);
+      content.appendChild(time);
+      messageDiv.appendChild(avatar);
+      messageDiv.appendChild(content);
+
+      chatBox.appendChild(messageDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Show typing indicator
+    function showTypingIndicator() {
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'message ai typing-message';
+      typingDiv.innerHTML = `
+        <div class="message-avatar">🤖</div>
+        <div class="typing-indicator">
+          <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      `;
+      chatBox.appendChild(typingDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Hide typing indicator
+    function hideTypingIndicator() {
+      const typingMsg = document.querySelector('.typing-message');
+      if (typingMsg) {
+        typingMsg.remove();
+      }
+    }
+
+    // Generate AI response (placeholder - replace with actual API)
+    function generateAIResponse(userMessage) {
+      const responses = {
+        'tell me about ai': 'AI (Artificial Intelligence) is the simulation of human intelligence by machines. It includes learning, reasoning, and self-correction capabilities.',
+        'what can you help me with': 'I can help you with answering questions, providing information, having conversations, and assisting with various tasks!',
+        'tell me a fun fact': 'Did you know? Honey never spoils! Archaeologists have found 3000-year-old honey in Egyptian tombs that was still perfectly edible.',
+        'how does voice recognition work': 'Voice recognition uses machine learning algorithms to convert spoken words into text by analyzing sound patterns and matching them to known words.'
+      };
+
+      const lowerMessage = userMessage.toLowerCase();
+      for (const [key, value] of Object.entries(responses)) {
+        if (lowerMessage.includes(key)) {
+          return value;
+        }
+      }
+
+      return `I received your message: "${userMessage}". I'm a demo assistant, so my responses are limited. In a production environment, I would connect to an AI API to provide intelligent responses!`;
+    }
+
+    // Send suggestion
+    function sendSuggestion(text) {
+      chatInput.value = text;
+      sendBtn.disabled = false;
+      sendMessage();
+    }
+
+    // Toggle voice recording
+    function toggleVoiceRecording() {
+      if (!isRecording) {
+        startVoiceRecording();
+      } else {
+        stopVoiceRecording();
+      }
+    }
+
+    // Start voice recording
+    function startVoiceRecording() {
+      // Check if browser supports speech recognition
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      
+      if (!SpeechRecognition) {
+        alert('Speech recognition is not supported in your browser. Please use Chrome or Edge.');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = function() {
+        isRecording = true;
+        voiceBtn.classList.add('recording');
+        console.log('Voice recognition started');
+      };
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        chatInput.value = transcript;
+        sendBtn.disabled = false;
+        console.log('Transcript:', transcript);
+      };
+
+      recognition.onerror = function(event) {
+        console.error('Speech recognition error:', event.error);
+        alert('Error occurred in recognition: ' + event.error);
+        stopVoiceRecording();
+      };
+
+      recognition.onend = function() {
+        stopVoiceRecording();
+      };
+
+      recognition.start();
+    }
+
+    // Stop voice recording
+    function stopVoiceRecording() {
+      if (recognition) {
+        recognition.stop();
+      }
+      isRecording = false;
+      voiceBtn.classList.remove('recording');
+      console.log('Voice recognition stopped');
+    }
+
+    // Text-to-speech function (optional)
+    function speakMessage(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Load chat history on page load (if using backend)
+    window.addEventListener('load', function() {
+      console.log('Chat page loaded');
+      // Add any initialization code here
+      // For example, load previous chat messages from backend
+    });
+  </script>
+</body>
+</html>

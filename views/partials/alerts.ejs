@@ -1,0 +1,36 @@
+<div id="alertContainer" style="position: fixed; top: 80px; right: 20px; z-index: 2000;">
+  <!-- Alerts will appear here dynamically -->
+</div>
+
+<script>
+  function showAlert(message, type = 'info', duration = 3000) {
+    const alertContainer = document.getElementById('alertContainer');
+    const alert = document.createElement('div');
+    alert.textContent = message;
+    alert.style.padding = '0.75rem 1.25rem';
+    alert.style.marginTop = '0.5rem';
+    alert.style.borderRadius = '8px';
+    alert.style.color = '#fff';
+    alert.style.fontWeight = '500';
+    alert.style.minWidth = '250px';
+    alert.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+    alert.style.transition = 'all 0.3s ease';
+    alert.style.opacity = '0';
+    
+    // Set background color based on type
+    if (type === 'success') alert.style.backgroundColor = 'rgba(72, 187, 120, 0.9)';
+    else if (type === 'error') alert.style.backgroundColor = 'rgba(220, 53, 69, 0.9)';
+    else alert.style.backgroundColor = 'rgba(0, 123, 255, 0.9)'; // info
+
+    alertContainer.appendChild(alert);
+
+    // Fade in
+    requestAnimationFrame(() => { alert.style.opacity = '1'; });
+
+    // Remove after duration
+    setTimeout(() => {
+      alert.style.opacity = '0';
+      setTimeout(() => alert.remove(), 300);
+    }, duration);
+  }
+</script>

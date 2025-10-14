@@ -1,0 +1,36 @@
+{
+  "name": "astro-auth",
+  "version": "1.0.0",
+  "description": "voxen",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "openai": "^6.1.0",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "pg": "^8.16.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shrutissajeev-boop/voxen.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shrutissajeev-boop/voxen/issues"
+  },
+  "homepage": "https://github.com/shrutissajeev-boop/voxen#readme"
+}

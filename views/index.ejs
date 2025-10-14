@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxen - Authentication</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/index.css" />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+  <!-- Scripts -->
+  <script src="/js/index.js" defer></script>
+</head>
+
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="stars" id="stars"></div>
+    <div class="floating-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <div class="auth-card">
+      <!-- Left Card (Branding) -->
+      <div class="left-card">
+        <div class="brand-logo">
+          <div class="logo-icon"></div>
+          <span class="logo-text">Voxen</span>
+        </div>
+
+        <div class="central-sphere">
+          <div class="sphere-container">
+            <div class="sphere"></div>
+          </div>
+          <div class="sphere-rings">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+          </div>
+        </div>
+
+        <div class="brand-content">
+          <p class="subtitle">Your Secure Portal</p>
+          <p class="description">
+            Experience seamless authentication with cutting-edge security and elegant design
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Card (Authentication) -->
+      <div class="right-card">
+        <div class="form-header">
+          <h2 class="form-title" id="formTitle">Welcome Back</h2>
+          <p class="form-subtitle" id="formSubtitle">Sign in to continue your journey</p>
+        </div>
+
+        <!-- Toggle -->
+        <div class="toggle-container">
+          <div class="toggle-slider" id="toggleSlider"></div>
+          <button type="button" class="toggle-btn active" id="loginToggle">Sign In</button>
+          <button type="button" class="toggle-btn" id="signupToggle">Sign Up</button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="loginForm" class="form active">
+          <div class="input-group">
+            <input type="email" name="email" class="input-field" placeholder="Email" required autocomplete="email">
+          </div>
+          <div class="input-group">
+            <input type="password" name="password" class="input-field" placeholder="Password" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="submit-btn">Sign In</button>
+          
+          <div class="divider">
+            <span>or continue with</span>
+          </div>
+          
+          <button type="button" class="google-btn">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M19.8 10.2273C19.8 9.51823 19.7364 8.83641 19.6182 8.18186H10.2V12.0501H15.6109C15.3727 13.3001 14.6582 14.3592 13.5864 15.0682V17.5773H16.8182C18.7091 15.8364 19.8 13.2728 19.8 10.2273Z" fill="#4285F4"/>
+              <path d="M10.2 20C12.9 20 15.1636 19.1045 16.8182 17.5773L13.5864 15.0682C12.6864 15.6682 11.5427 16.0227 10.2 16.0227C7.59545 16.0227 5.38182 14.2636 4.58182 11.9H1.25455V14.4909C2.90182 17.7591 6.30909 20 10.2 20Z" fill="#34A853"/>
+              <path d="M4.58182 11.9C4.38182 11.3 4.26818 10.6591 4.26818 10C4.26818 9.34091 4.38182 8.7 4.58182 8.1V5.50909H1.25455C0.572727 6.85909 0.2 8.38636 0.2 10C0.2 11.6136 0.572727 13.1409 1.25455 14.4909L4.58182 11.9Z" fill="#FBBC04"/>
+              <path d="M10.2 3.97727C11.6727 3.97727 13.0091 4.48182 14.0636 5.47273L16.9364 2.6C15.1591 0.954545 12.8955 0 10.2 0C6.30909 0 2.90182 2.24091 1.25455 5.50909L4.58182 8.1C5.38182 5.73636 7.59545 3.97727 10.2 3.97727Z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="footer-links">
+            <a href="#">Forgot password?</a>
+          </div>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm" class="form">
+          <div class="input-group">
+            <input type="text" name="fullName" class="input-field" placeholder="Full Name" required autocomplete="name">
+          </div>
+          <div class="input-group">
+            <input type="email" name="email" class
